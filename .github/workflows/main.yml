@@ -35,25 +35,15 @@ jobs:
       - name: npm-compile
         run: npm run compile
 
-      - name: Create reports directory
-        run: mkdir -p reports
-
-      # keep VS Code, logs and screenshots in a known place, so the steps below can upload them
-      - name: Set TEST_RESOURCES path
-        run: echo "TEST_RESOURCES=${{ runner.temp }}/test-resources" >> "$GITHUB_ENV"
-        shell: bash
-
-      - name: Allow unprivileged user namespace (ubuntu)
-        if: ${{ startsWith(matrix.os, 'ubuntu') }}
-        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-
-      - name: UI test (macOS, windows)
-        if: matrix.os != 'ubuntu-latest'
-        run: npm run ui-test -- --mocha_config ./.mocharc-actions.js
-
-      - name: UI test (linux)
-        if: matrix.os == 'ubuntu-latest'
-        run: xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' npm run ui-test -- --mocha_config ./.mocharc-actions.js
+      # The ExTester action takes the test files, VS Code version and settings from extester.config.json.
+      # It runs the tests under a virtual display on Linux, caches VS Code and ChromeDriver, and when the
+      # tests fail, uploads the screenshots, failure reports, chromedriver.log and VS Code logs as an artifact.
+      # Pinned to a commit of main, which Dependabot keeps current.
+      - name: UI test
+        uses: redhat-developer/vscode-extension-tester/action@291cfe12a87fe66e9ec49b33ceb4ae53b7385aea # main
+        with:
+          # the JSON reporter writes reports/ui-test-results.json for the test report below
+          mocha-config: ./.mocharc-actions.js
 
       - name: Test Report
         uses: dorny/test-reporter@v3.2.0
@@ -62,25 +52,6 @@ jobs:
           name: UI Tests (${{ matrix.os }})
           path: reports/ui-test-results.json
           reporter: mocha-json
-
-      # chromedriver.log and crashes/ hold what VS Code printed and dumped when it fails to launch
-      - name: Store UI test logs
-        uses: actions/upload-artifact@v7
-        if: failure() || cancelled()
-        with:
-          name: logs-${{ matrix.os }}
-          path: |
-            ${{ runner.temp }}/test-resources/settings/logs/**
-            ${{ runner.temp }}/test-resources/chromedriver.log
-            ${{ runner.temp }}/test-resources/crashes/**
-
-      # ExTester saves screenshots of failed tests and failed hooks in a folder per run: screenshots/<run-timestamp>/
-      - name: Store UI Test screenshots
-        uses: actions/upload-artifact@v7
-        if: failure() || cancelled()
-        with:
-          name: screenshots-${{ matrix.os }}
-          path: ${{ runner.temp }}/test-resources/screenshots/**/*.png
 
   check:
     if: always()
