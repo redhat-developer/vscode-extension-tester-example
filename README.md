@@ -105,7 +105,29 @@ npx extest setup-and-run --code_version 1.147.0
 
 ExTester takes a screenshot of every failed test, and (since 8.30.0) of every failed hook — `before`, `beforeEach`, `afterEach` and `after` — with Mocha's own hook functions, nothing to import. The screenshots are saved to `<test storage>/screenshots/<run-timestamp>/`.
 
-The CI workflow sets `TEST_RESOURCES` to the runner's temp folder and uploads the screenshots, the VS Code logs and `chromedriver.log` as artifacts when a run fails.
+Since 8.31.0, ExTester also writes a JSON report of each failure to `<test storage>/reports/<run-timestamp>/`, with the error, the page object and locator involved and the HTML around the failure, and a `failures.json` that lists them all. See [Failure Reports](https://redhat-developer.github.io/vscode-extension-tester/guides/failure-reports/).
+
+---
+
+## Running the Tests on GitHub Actions
+
+The [CI workflow](./.github/workflows/main.yml) runs the tests on Linux, macOS and Windows with the [ExTester GitHub Action](https://github.com/redhat-developer/vscode-extension-tester/tree/main/action), which needs ExTester 8.31.0 or newer:
+
+```yaml
+- run: npm ci
+- run: npm run compile
+- uses: redhat-developer/vscode-extension-tester/action@main
+  with:
+    mocha-config: ./.mocharc-actions.js
+```
+
+The action reads the test files, the VS Code version and the other options from `extester.config.json`, so it needs no inputs of its own. `mocha-config` is only there to add the JSON reporter, whose results the workflow shows as a test report. The action:
+
+- runs the tests under a virtual display (`xvfb-run`) on Linux
+- caches the VS Code and ChromeDriver downloads
+- keeps the test storage in the runner's temp folder and, when the tests fail, are cancelled or time out, uploads the screenshots, failure reports, `chromedriver.log` and VS Code logs as one artifact
+
+`@main` follows the latest action. The CI workflow pins a commit SHA of `main` instead, so a change to the action reaches CI only through a Dependabot pull request. See [Running Tests on GitHub Actions](https://redhat-developer.github.io/vscode-extension-tester/guides/github-actions/) for testing against several VS Code versions, projects that run the tests through their own script, and all inputs.
 
 ---
 
