@@ -46,7 +46,7 @@ jobs:
           mocha-config: ./.mocharc-actions.js
 
       - name: Test Report
-        uses: dorny/test-reporter@v3.2.0
+        uses: dorny/test-reporter@v3.3.1
         if: ${{ !cancelled() }}
         with:
           name: UI Tests (${{ matrix.os }})
