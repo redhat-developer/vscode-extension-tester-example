@@ -40,7 +40,7 @@ jobs:
       # tests fail, uploads the screenshots, failure reports, chromedriver.log and VS Code logs as an artifact.
       # Pinned to a commit of main, which Dependabot keeps current.
       - name: UI test
-        uses: redhat-developer/vscode-extension-tester/action@291cfe12a87fe66e9ec49b33ceb4ae53b7385aea # main
+        uses: redhat-developer/vscode-extension-tester/action@596db495e9a8de0dac5e7602b8013764183eda83 # main
         with:
           # the JSON reporter writes reports/ui-test-results.json for the test report below
           mocha-config: ./.mocharc-actions.js
