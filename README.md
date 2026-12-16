@@ -116,7 +116,7 @@ The [CI workflow](./.github/workflows/main.yml) runs the tests on Linux, macOS a
 ```yaml
 - run: npm ci
 - run: npm run compile
-- uses: redhat-developer/vscode-extension-tester/action@main
+- uses: redhat-developer/vscode-extension-tester/action@v8.32.0
   with:
     mocha-config: ./.mocharc-actions.js
 ```
@@ -127,7 +127,7 @@ The action reads the test files, the VS Code version and the other options from 
 - caches the VS Code and ChromeDriver downloads
 - keeps the test storage in the runner's temp folder and, when the tests fail, are cancelled or time out, uploads the screenshots, failure reports, `chromedriver.log` and VS Code logs as one artifact
 
-`@main` follows the latest action. The CI workflow pins a commit SHA of `main` instead, so a change to the action reaches CI only through a Dependabot pull request. See [Running Tests on GitHub Actions](https://redhat-developer.github.io/vscode-extension-tester/guides/github-actions/) for testing against several VS Code versions, projects that run the tests through their own script, and all inputs.
+The action is versioned with ExTester: each ExTester release tags it as `v<version>`, so `@v8.32.0` runs the action from ExTester 8.32.0, and Dependabot opens a pull request when a new release comes out. `@main` follows the latest, unreleased action. See [Running Tests on GitHub Actions](https://redhat-developer.github.io/vscode-extension-tester/guides/github-actions/) for testing against several VS Code versions, projects that run the tests through their own script, and all inputs.
 
 ---
 
