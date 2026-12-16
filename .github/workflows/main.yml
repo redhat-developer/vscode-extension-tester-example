@@ -38,9 +38,9 @@ jobs:
       # The ExTester action takes the test files, VS Code version and settings from extester.config.json.
       # It runs the tests under a virtual display on Linux, caches VS Code and ChromeDriver, and when the
       # tests fail, uploads the screenshots, failure reports, chromedriver.log and VS Code logs as an artifact.
-      # Pinned to a commit of main, which Dependabot keeps current.
+      # Pinned to an ExTester release tag, which Dependabot keeps current.
       - name: UI test
-        uses: redhat-developer/vscode-extension-tester/action@efea0e9fc8e5e4637ed21b679711c4f2d85f676b # main
+        uses: redhat-developer/vscode-extension-tester/action@v8.32.0
         with:
           # the JSON reporter writes reports/ui-test-results.json for the test report below
           mocha-config: ./.mocharc-actions.js
